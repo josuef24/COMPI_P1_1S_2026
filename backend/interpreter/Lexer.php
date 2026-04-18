@@ -21,6 +21,7 @@ class Lexer {
         'bool'=>'BOOL_TYPE','rune'=>'RUNE_TYPE','string'=>'STRING_TYPE',
         'fmt'=>'FMT','Println'=>'PRINTLN',
         'len'=>'LEN','now'=>'NOW','substr'=>'SUBSTR','typeOf'=>'TYPEOF',
+        'repeat'=>'REPEAT',
     ];
 
     // Operadores de dos caracteres

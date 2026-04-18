@@ -69,11 +69,17 @@ statement
     | ifStmt
     | switchStmt
     | forStmt
+    | repeatStmt
     | returnStmt
     | breakStmt
     | continueStmt
     | expressionStmt
     | incDecStmt
+    ;
+
+// Repeat
+repeatStmt
+    : REPEAT expression block
     ;
 
 // Declaración larga de variable
@@ -221,6 +227,8 @@ expression
     | TRUE                                                                  # trueLitExpr
     | FALSE                                                                 # falseLitExpr
     | NIL                                                                   # nilLitExpr
+    | APPEND LPAREN expression COMMA expression RPAREN                      # appendExpr    
+    | JOIN LPAREN expression RPAREN                                         # joinExpr
     ;
 
 // Lista de argumentos
@@ -260,6 +268,7 @@ CASE        : 'case';
 DEFAULT     : 'default';
 BREAK       : 'break';
 CONTINUE    : 'continue';
+REPEAT      : 'repeat';
 NIL         : 'nil';
 TRUE        : 'true';
 FALSE       : 'false';
@@ -274,6 +283,8 @@ LEN         : 'len';
 NOW         : 'now';
 SUBSTR      : 'substr';
 TYPEOF      : 'typeOf';
+APPEND      : 'append';
+JOIN        : 'join';
 
 // Operadores
 PLUS        : '+';

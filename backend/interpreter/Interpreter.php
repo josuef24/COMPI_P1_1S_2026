@@ -3,17 +3,24 @@
 namespace Interpreter;
 
 // Señales de control de flujo
-class BreakSignal extends \Exception {}
-class ContinueSignal extends \Exception {}
-class ReturnSignal extends \Exception {
+class BreakSignal extends \Exception
+{
+}
+class ContinueSignal extends \Exception
+{
+}
+class ReturnSignal extends \Exception
+{
     public array $values;
-    public function __construct(array $values) {
+    public function __construct(array $values)
+    {
         parent::__construct('return');
         $this->values = $values;
     }
 }
 
-class Interpreter {
+class Interpreter
+{
     // Entorno global
     private Environment $globalEnv;
     // Funciones declaradas (hoisting)
@@ -23,17 +30,25 @@ class Interpreter {
     // Errores semánticos
     private array $errors = [];
 
-    public function __construct() {
+    public function __construct()
+    {
         $this->globalEnv = new Environment(null, 'global');
     }
 
     // Obtener salida
-    public function getOutput(): array { return $this->output; }
+    public function getOutput(): array
+    {
+        return $this->output;
+    }
     // Obtener errores semánticos
-    public function getErrors(): array { return $this->errors; }
+    public function getErrors(): array
+    {
+        return $this->errors;
+    }
 
     // Error semántico
-    private function semanticError(string $msg, int $line, int $col): void {
+    private function semanticError(string $msg, int $line, int $col): void
+    {
         $this->errors[] = [
             'type' => 'Semántico',
             'description' => $msg,
@@ -43,15 +58,20 @@ class Interpreter {
     }
 
     // Ejecutar programa
-    public function execute(ProgramNode $program): void {
+    public function execute(ProgramNode $program): void
+    {
         Environment::clearSymbolReport();
 
         // Primer pase: registrar funciones (hoisting)
         foreach ($program->declarations as $decl) {
             if ($decl instanceof FuncDeclNode) {
                 $this->functions[$decl->name] = $decl;
-                $this->globalEnv->declare($decl->name,
-                    new GolampiValue('función', $decl->name), $decl->line, $decl->col);
+                $this->globalEnv->declare(
+                    $decl->name,
+                    new GolampiValue('función', $decl->name),
+                    $decl->line,
+                    $decl->col
+                );
             }
         }
 
@@ -85,30 +105,48 @@ class Interpreter {
     }
 
     // Ejecutar bloque
-    private function execBlock(BlockNode $block, Environment $env): void {
+    private function execBlock(BlockNode $block, Environment $env): void
+    {
         foreach ($block->statements as $stmt) {
             $this->execStatement($stmt, $env);
         }
     }
 
     // Ejecutar sentencia
-    private function execStatement(ASTNode $stmt, Environment $env): void {
-        if ($stmt instanceof VarDeclNode) { $this->execVarDecl($stmt, $env); }
-        elseif ($stmt instanceof ShortVarDeclNode) { $this->execShortVarDecl($stmt, $env); }
-        elseif ($stmt instanceof ConstDeclNode) { $this->execConstDecl($stmt, $env); }
-        elseif ($stmt instanceof AssignNode) { $this->execAssign($stmt, $env); }
-        elseif ($stmt instanceof IfNode) { $this->execIf($stmt, $env); }
-        elseif ($stmt instanceof SwitchNode) { $this->execSwitch($stmt, $env); }
-        elseif ($stmt instanceof ForNode) { $this->execFor($stmt, $env); }
-        elseif ($stmt instanceof ReturnNode) { $this->execReturn($stmt, $env); }
-        elseif ($stmt instanceof BreakNode) { throw new BreakSignal(); }
-        elseif ($stmt instanceof ContinueNode) { throw new ContinueSignal(); }
-        elseif ($stmt instanceof IncDecNode) { $this->execIncDec($stmt, $env); }
-        elseif ($stmt instanceof ExprStmtNode) { $this->evalExpr($stmt->expr, $env); }
+    private function execStatement(ASTNode $stmt, Environment $env): void
+    {
+        if ($stmt instanceof VarDeclNode) {
+            $this->execVarDecl($stmt, $env);
+        } elseif ($stmt instanceof ShortVarDeclNode) {
+            $this->execShortVarDecl($stmt, $env);
+        } elseif ($stmt instanceof ConstDeclNode) {
+            $this->execConstDecl($stmt, $env);
+        } elseif ($stmt instanceof AssignNode) {
+            $this->execAssign($stmt, $env);
+        } elseif ($stmt instanceof IfNode) {
+            $this->execIf($stmt, $env);
+        } elseif ($stmt instanceof SwitchNode) {
+            $this->execSwitch($stmt, $env);
+        } elseif ($stmt instanceof ForNode) {
+            $this->execFor($stmt, $env);
+        } elseif ($stmt instanceof RepeatNode) {
+            $this->execRepeat($stmt, $env);
+        } elseif ($stmt instanceof ReturnNode) {
+            $this->execReturn($stmt, $env);
+        } elseif ($stmt instanceof BreakNode) {
+            throw new BreakSignal();
+        } elseif ($stmt instanceof ContinueNode) {
+            throw new ContinueSignal();
+        } elseif ($stmt instanceof IncDecNode) {
+            $this->execIncDec($stmt, $env);
+        } elseif ($stmt instanceof ExprStmtNode) {
+            $this->evalExpr($stmt->expr, $env);
+        }
     }
 
     // Ejecutar declaración de variable
-    private function execVarDecl(VarDeclNode $decl, Environment $env): void {
+    private function execVarDecl(VarDeclNode $decl, Environment $env): void
+    {
         $names = $decl->names;
         $type = $decl->type;
 
@@ -158,7 +196,8 @@ class Interpreter {
     }
 
     // Crear arreglo con valores por defecto
-    private function createDefaultArray(array $dims, string $type): array {
+    private function createDefaultArray(array $dims, string $type): array
+    {
         if (count($dims) === 1) {
             $arr = [];
             for ($i = 0; $i < $dims[0]; $i++) {
@@ -175,7 +214,8 @@ class Interpreter {
     }
 
     // Ejecutar declaración corta
-    private function execShortVarDecl(ShortVarDeclNode $decl, Environment $env): void {
+    private function execShortVarDecl(ShortVarDeclNode $decl, Environment $env): void
+    {
         // Evaluar todos los valores primero (para múltiple retorno)
         $vals = [];
         if (count($decl->values) === 1 && count($decl->names) > 1) {
@@ -211,7 +251,8 @@ class Interpreter {
     }
 
     // Ejecutar declaración de constante
-    private function execConstDecl(ConstDeclNode $decl, Environment $env): void {
+    private function execConstDecl(ConstDeclNode $decl, Environment $env): void
+    {
         $val = $this->evalExpr($decl->value, $env);
         $typed = $this->castToType($val, $decl->type, $decl->line, $decl->col);
         if (!$env->declare($decl->name, $typed, $decl->line, $decl->col, true)) {
@@ -220,7 +261,8 @@ class Interpreter {
     }
 
     // Ejecutar asignación
-    private function execAssign(AssignNode $stmt, Environment $env): void {
+    private function execAssign(AssignNode $stmt, Environment $env): void
+    {
         $value = $this->evalExpr($stmt->value, $env);
 
         // Desreferencia (*ptr = val)
@@ -273,7 +315,8 @@ class Interpreter {
     }
 
     // Asignar elemento de arreglo
-    private function setArrayElement(ArrayAccessNode $access, GolampiValue $value, Environment $env, string $op): void {
+    private function setArrayElement(ArrayAccessNode $access, GolampiValue $value, Environment $env, string $op): void
+    {
         // Resolver la cadena de accesos
         $indices = [];
         $current = $access;
@@ -293,13 +336,15 @@ class Interpreter {
         }
         // Navegar al elemento
         $arr = &$this->getArrayRef($arrVal, $current->name, $env);
-        if ($arr === null) return;
+        if ($arr === null)
+            return;
 
         $target = &$arr;
         for ($i = 0; $i < count($indices); $i++) {
             $idx = $indices[$i];
             if ($i < count($indices) - 1) {
-                if (!isset($target[$idx]) || !($target[$idx] instanceof GolampiValue)) break;
+                if (!isset($target[$idx]) || !($target[$idx] instanceof GolampiValue))
+                    break;
                 $target = &$target[$idx]->value;
             } else {
                 if ($op !== '=') {
@@ -311,7 +356,8 @@ class Interpreter {
     }
 
     // Obtener referencia al arreglo interno
-    private function &getArrayRef(GolampiValue $arrVal, string $name, Environment $env): ?array {
+    private function &getArrayRef(GolampiValue $arrVal, string $name, Environment $env): ?array
+    {
         $null = null;
         if (!is_array($arrVal->value)) {
             return $null;
@@ -320,18 +366,25 @@ class Interpreter {
     }
 
     // Aplicar operador de asignación compuesta
-    private function applyAssignOp(string $op, GolampiValue $current, GolampiValue $value, int $line, int $col): GolampiValue {
+    private function applyAssignOp(string $op, GolampiValue $current, GolampiValue $value, int $line, int $col): GolampiValue
+    {
         switch ($op) {
-            case '+=': return $this->arithmeticOp('+', $current, $value, $line, $col);
-            case '-=': return $this->arithmeticOp('-', $current, $value, $line, $col);
-            case '*=': return $this->arithmeticOp('*', $current, $value, $line, $col);
-            case '/=': return $this->arithmeticOp('/', $current, $value, $line, $col);
-            default: return $value;
+            case '+=':
+                return $this->arithmeticOp('+', $current, $value, $line, $col);
+            case '-=':
+                return $this->arithmeticOp('-', $current, $value, $line, $col);
+            case '*=':
+                return $this->arithmeticOp('*', $current, $value, $line, $col);
+            case '/=':
+                return $this->arithmeticOp('/', $current, $value, $line, $col);
+            default:
+                return $value;
         }
     }
 
     // Ejecutar if
-    private function execIf(IfNode $stmt, Environment $env): void {
+    private function execIf(IfNode $stmt, Environment $env): void
+    {
         $condVal = $this->evalExpr($stmt->condition, $env);
         if ($condVal->toBool()) {
             $ifEnv = $env->createChild($env->scopeName);
@@ -347,7 +400,8 @@ class Interpreter {
     }
 
     // Ejecutar switch
-    private function execSwitch(SwitchNode $stmt, Environment $env): void {
+    private function execSwitch(SwitchNode $stmt, Environment $env): void
+    {
         $switchVal = $this->evalExpr($stmt->expr, $env);
         $matched = false;
         foreach ($stmt->cases as $case) {
@@ -361,21 +415,26 @@ class Interpreter {
             if ($matched) {
                 $caseEnv = $env->createChild($env->scopeName);
                 try {
-                    foreach ($case->body as $s) $this->execStatement($s, $caseEnv);
-                } catch (BreakSignal $b) { /* break del switch */ }
+                    foreach ($case->body as $s)
+                        $this->execStatement($s, $caseEnv);
+                } catch (BreakSignal $b) { /* break del switch */
+                }
                 return;
             }
         }
         if ($stmt->default !== null) {
             $defEnv = $env->createChild($env->scopeName);
             try {
-                foreach ($stmt->default->body as $s) $this->execStatement($s, $defEnv);
-            } catch (BreakSignal $b) { /* break del switch */ }
+                foreach ($stmt->default->body as $s)
+                    $this->execStatement($s, $defEnv);
+            } catch (BreakSignal $b) { /* break del switch */
+            }
         }
     }
 
     // Ejecutar for
-    private function execFor(ForNode $stmt, Environment $env): void {
+    private function execFor(ForNode $stmt, Environment $env): void
+    {
         $forEnv = $env->createChild($env->scopeName);
 
         // Inicialización
@@ -389,7 +448,8 @@ class Interpreter {
             // Condición
             if ($stmt->condition !== null) {
                 $condVal = $this->evalExpr($stmt->condition, $forEnv);
-                if (!$condVal->toBool()) break;
+                if (!$condVal->toBool())
+                    break;
             }
 
             // Cuerpo
@@ -409,8 +469,35 @@ class Interpreter {
         }
     }
 
+    // Ejecutar repeat
+    private function execRepeat(RepeatNode $stmt, Environment $env): void
+    {
+        $timesVal = $this->evalExpr($stmt->times, $env);
+        if ($timesVal->type !== 'int32' && $timesVal->type !== 'int') {
+            $this->semanticError("La expresión del bucle repeat debe ser entera, pero es de tipo '{$timesVal->type}'", $stmt->line, $stmt->col);
+            return;
+        }
+
+        $maxIter = 100000;
+        $count = (int) $timesVal->value;
+        if ($count < 0) $count = 0;
+        if ($count > $maxIter) $count = $maxIter;
+
+        for ($i = 0; $i < $count; $i++) {
+            $loopEnv = $env->createChild($env->scopeName);
+            try {
+                $this->execBlock($stmt->block, $loopEnv);
+            } catch (BreakSignal $b) {
+                break;
+            } catch (ContinueSignal $c) {
+                continue;
+            }
+        }
+    }
+
     // Ejecutar return
-    private function execReturn(ReturnNode $stmt, Environment $env): void {
+    private function execReturn(ReturnNode $stmt, Environment $env): void
+    {
         $vals = [];
         foreach ($stmt->values as $expr) {
             $vals[] = $this->evalExpr($expr, $env);
@@ -419,7 +506,8 @@ class Interpreter {
     }
 
     // Ejecutar incremento/decremento
-    private function execIncDec(IncDecNode $stmt, Environment $env): void {
+    private function execIncDec(IncDecNode $stmt, Environment $env): void
+    {
         $val = $env->get($stmt->name);
         if ($val === null) {
             $this->semanticError("Variable '{$stmt->name}' no declarada", $stmt->line, $stmt->col);
@@ -435,13 +523,20 @@ class Interpreter {
 
     // --- Evaluación de expresiones ---
 
-    public function evalExpr(ASTNode $expr, Environment $env): GolampiValue {
-        if ($expr instanceof IntLitNode) return new GolampiValue('int32', $expr->value);
-        if ($expr instanceof FloatLitNode) return new GolampiValue('float32', $expr->value);
-        if ($expr instanceof StringLitNode) return new GolampiValue('string', $expr->value);
-        if ($expr instanceof RuneLitNode) return new GolampiValue('rune', $expr->value);
-        if ($expr instanceof BoolLitNode) return new GolampiValue('bool', $expr->value);
-        if ($expr instanceof NilLitNode) return GolampiValue::nil();
+    public function evalExpr(ASTNode $expr, Environment $env): GolampiValue
+    {
+        if ($expr instanceof IntLitNode)
+            return new GolampiValue('int32', $expr->value);
+        if ($expr instanceof FloatLitNode)
+            return new GolampiValue('float32', $expr->value);
+        if ($expr instanceof StringLitNode)
+            return new GolampiValue('string', $expr->value);
+        if ($expr instanceof RuneLitNode)
+            return new GolampiValue('rune', $expr->value);
+        if ($expr instanceof BoolLitNode)
+            return new GolampiValue('bool', $expr->value);
+        if ($expr instanceof NilLitNode)
+            return GolampiValue::nil();
 
         if ($expr instanceof IdentifierNode) {
             $val = $env->get($expr->name);
@@ -452,34 +547,49 @@ class Interpreter {
             return $val;
         }
 
-        if ($expr instanceof BinaryOpNode) return $this->evalBinaryOp($expr, $env);
-        if ($expr instanceof UnaryOpNode) return $this->evalUnaryOp($expr, $env);
-        if ($expr instanceof ArrayAccessNode) return $this->evalArrayAccess($expr, $env);
-        if ($expr instanceof FuncCallNode) return $this->evalFuncCall($expr, $env);
-        if ($expr instanceof PrintlnNode) return $this->evalPrintln($expr, $env);
-        if ($expr instanceof LenNode) return $this->evalLen($expr, $env);
-        if ($expr instanceof NowNode) return new GolampiValue('string', date('Y-m-d H:i:s'));
-        if ($expr instanceof SubstrNode) return $this->evalSubstr($expr, $env);
-        if ($expr instanceof TypeOfNode) return $this->evalTypeOf($expr, $env);
-        if ($expr instanceof ArrayLitNode) return $this->evalArrayLit($expr, $env);
-        if ($expr instanceof ReferenceNode) return $this->evalReference($expr, $env);
-        if ($expr instanceof DereferenceNode) return $this->evalDereference($expr, $env);
+        if ($expr instanceof BinaryOpNode)
+            return $this->evalBinaryOp($expr, $env);
+        if ($expr instanceof UnaryOpNode)
+            return $this->evalUnaryOp($expr, $env);
+        if ($expr instanceof ArrayAccessNode)
+            return $this->evalArrayAccess($expr, $env);
+        if ($expr instanceof FuncCallNode)
+            return $this->evalFuncCall($expr, $env);
+        if ($expr instanceof PrintlnNode)
+            return $this->evalPrintln($expr, $env);
+        if ($expr instanceof LenNode)
+            return $this->evalLen($expr, $env);
+        if ($expr instanceof NowNode)
+            return new GolampiValue('string', date('Y-m-d H:i:s'));
+        if ($expr instanceof SubstrNode)
+            return $this->evalSubstr($expr, $env);
+        if ($expr instanceof TypeOfNode)
+            return $this->evalTypeOf($expr, $env);
+        if ($expr instanceof ArrayLitNode)
+            return $this->evalArrayLit($expr, $env);
+        if ($expr instanceof ReferenceNode)
+            return $this->evalReference($expr, $env);
+        if ($expr instanceof DereferenceNode)
+            return $this->evalDereference($expr, $env);
 
         return GolampiValue::nil();
     }
 
     // Operación binaria
-    private function evalBinaryOp(BinaryOpNode $expr, Environment $env): GolampiValue {
+    private function evalBinaryOp(BinaryOpNode $expr, Environment $env): GolampiValue
+    {
         // Cortocircuito para && y ||
         if ($expr->op === '&&') {
             $left = $this->evalExpr($expr->left, $env);
-            if (!$left->toBool()) return new GolampiValue('bool', false);
+            if (!$left->toBool())
+                return new GolampiValue('bool', false);
             $right = $this->evalExpr($expr->right, $env);
             return new GolampiValue('bool', $right->toBool());
         }
         if ($expr->op === '||') {
             $left = $this->evalExpr($expr->left, $env);
-            if ($left->toBool()) return new GolampiValue('bool', true);
+            if ($left->toBool())
+                return new GolampiValue('bool', true);
             $right = $this->evalExpr($expr->right, $env);
             return new GolampiValue('bool', $right->toBool());
         }
@@ -506,7 +616,8 @@ class Interpreter {
     }
 
     // Operación aritmética con tablas de tipos
-    private function arithmeticOp(string $op, GolampiValue $left, GolampiValue $right, int $line, int $col): GolampiValue {
+    private function arithmeticOp(string $op, GolampiValue $left, GolampiValue $right, int $line, int $col): GolampiValue
+    {
         $lt = $left->type;
         $rt = $right->type;
 
@@ -539,67 +650,90 @@ class Interpreter {
         $rv = ($resultType === 'float32') ? $right->toFloat() : $right->toInt();
 
         switch ($op) {
-            case '+': $result = $lv + $rv; break;
-            case '-': $result = $lv - $rv; break;
-            case '*': $result = $lv * $rv; break;
+            case '+':
+                $result = $lv + $rv;
+                break;
+            case '-':
+                $result = $lv - $rv;
+                break;
+            case '*':
+                $result = $lv * $rv;
+                break;
             case '/':
                 if ($rv == 0) {
                     $this->semanticError("División por cero", $line, $col);
                     return GolampiValue::nil();
                 }
-                $result = ($resultType === 'int32') ? intdiv((int)$lv, (int)$rv) : $lv / $rv;
+                $result = ($resultType === 'int32') ? intdiv((int) $lv, (int) $rv) : $lv / $rv;
                 break;
             case '%':
                 if ($rv == 0) {
                     $this->semanticError("Módulo por cero", $line, $col);
                     return GolampiValue::nil();
                 }
-                $result = (int)$lv % (int)$rv;
+                $result = (int) $lv % (int) $rv;
                 break;
-            default: $result = 0;
+            default:
+                $result = 0;
         }
 
         return new GolampiValue($resultType, $result);
     }
 
     // Tabla de tipos resultado para operaciones aritméticas
-    private function getArithResultType(string $op, string $lt, string $rt): ?string {
+    private function getArithResultType(string $op, string $lt, string $rt): ?string
+    {
         // Convertir bool a int32 para aritmética
-        if ($lt === 'bool') $lt = 'int32';
-        if ($rt === 'bool') $rt = 'int32';
+        if ($lt === 'bool')
+            $lt = 'int32';
+        if ($rt === 'bool')
+            $rt = 'int32';
         // rune se trata como int32
-        if ($lt === 'rune') $lt = 'int32';
-        if ($rt === 'rune') $rt = 'int32';
+        if ($lt === 'rune')
+            $lt = 'int32';
+        if ($rt === 'rune')
+            $rt = 'int32';
 
         $numTypes = ['int32', 'float32'];
         if (!in_array($lt, $numTypes) || !in_array($rt, $numTypes)) {
             return null;
         }
 
-        if ($op === '%') return 'int32';
-        if ($lt === 'float32' || $rt === 'float32') return 'float32';
+        if ($op === '%')
+            return 'int32';
+        if ($lt === 'float32' || $rt === 'float32')
+            return 'float32';
         return 'int32';
     }
 
     // Operación relacional
-    private function relationalOp(string $op, GolampiValue $left, GolampiValue $right, int $line, int $col): GolampiValue {
+    private function relationalOp(string $op, GolampiValue $left, GolampiValue $right, int $line, int $col): GolampiValue
+    {
         // Comparación de strings
         if ($left->type === 'string' && $right->type === 'string') {
             $cmp = strcmp($left->value, $right->value);
             switch ($op) {
-                case '==': return new GolampiValue('bool', $cmp === 0);
-                case '!=': return new GolampiValue('bool', $cmp !== 0);
-                case '<': return new GolampiValue('bool', $cmp < 0);
-                case '>': return new GolampiValue('bool', $cmp > 0);
-                case '<=': return new GolampiValue('bool', $cmp <= 0);
-                case '>=': return new GolampiValue('bool', $cmp >= 0);
+                case '==':
+                    return new GolampiValue('bool', $cmp === 0);
+                case '!=':
+                    return new GolampiValue('bool', $cmp !== 0);
+                case '<':
+                    return new GolampiValue('bool', $cmp < 0);
+                case '>':
+                    return new GolampiValue('bool', $cmp > 0);
+                case '<=':
+                    return new GolampiValue('bool', $cmp <= 0);
+                case '>=':
+                    return new GolampiValue('bool', $cmp >= 0);
             }
         }
 
         // Bool solo soporta == y !=
         if ($left->type === 'bool' && $right->type === 'bool') {
-            if ($op === '==') return new GolampiValue('bool', $left->value === $right->value);
-            if ($op === '!=') return new GolampiValue('bool', $left->value !== $right->value);
+            if ($op === '==')
+                return new GolampiValue('bool', $left->value === $right->value);
+            if ($op === '!=')
+                return new GolampiValue('bool', $left->value !== $right->value);
             $this->semanticError("Operación '$op' no válida para tipo bool", $line, $col);
             return GolampiValue::nil();
         }
@@ -608,24 +742,35 @@ class Interpreter {
         $lv = $left->toFloat();
         $rv = $right->toFloat();
         switch ($op) {
-            case '==': return new GolampiValue('bool', $lv == $rv);
-            case '!=': return new GolampiValue('bool', $lv != $rv);
-            case '<': return new GolampiValue('bool', $lv < $rv);
-            case '>': return new GolampiValue('bool', $lv > $rv);
-            case '<=': return new GolampiValue('bool', $lv <= $rv);
-            case '>=': return new GolampiValue('bool', $lv >= $rv);
+            case '==':
+                return new GolampiValue('bool', $lv == $rv);
+            case '!=':
+                return new GolampiValue('bool', $lv != $rv);
+            case '<':
+                return new GolampiValue('bool', $lv < $rv);
+            case '>':
+                return new GolampiValue('bool', $lv > $rv);
+            case '<=':
+                return new GolampiValue('bool', $lv <= $rv);
+            case '>=':
+                return new GolampiValue('bool', $lv >= $rv);
         }
         return GolampiValue::nil();
     }
 
     // Operación unaria
-    private function evalUnaryOp(UnaryOpNode $expr, Environment $env): GolampiValue {
+    private function evalUnaryOp(UnaryOpNode $expr, Environment $env): GolampiValue
+    {
         $val = $this->evalExpr($expr->operand, $env);
-        if ($val->isNil()) return GolampiValue::nil();
+        if ($val->isNil())
+            return GolampiValue::nil();
         if ($expr->op === '-') {
-            if ($val->type === 'int32') return new GolampiValue('int32', -$val->value);
-            if ($val->type === 'float32') return new GolampiValue('float32', -$val->value);
-            if ($val->type === 'rune') return new GolampiValue('int32', -mb_ord($val->value));
+            if ($val->type === 'int32')
+                return new GolampiValue('int32', -$val->value);
+            if ($val->type === 'float32')
+                return new GolampiValue('float32', -$val->value);
+            if ($val->type === 'rune')
+                return new GolampiValue('int32', -mb_ord($val->value));
         }
         if ($expr->op === '!') {
             return new GolampiValue('bool', !$val->toBool());
@@ -634,7 +779,8 @@ class Interpreter {
     }
 
     // Acceso a arreglo
-    private function evalArrayAccess(ArrayAccessNode $expr, Environment $env): GolampiValue {
+    private function evalArrayAccess(ArrayAccessNode $expr, Environment $env): GolampiValue
+    {
         $arr = $this->evalExpr($expr->array, $env);
         $idx = $this->evalExpr($expr->index, $env)->toInt();
         if (!is_array($arr->value)) {
@@ -646,12 +792,14 @@ class Interpreter {
             return GolampiValue::nil();
         }
         $element = $arr->value[$idx];
-        if ($element instanceof GolampiValue) return $element;
+        if ($element instanceof GolampiValue)
+            return $element;
         return GolampiValue::nil();
     }
 
     // Llamada a función
-    private function evalFuncCall(FuncCallNode $expr, Environment $env): GolampiValue {
+    private function evalFuncCall(FuncCallNode $expr, Environment $env): GolampiValue
+    {
         $name = $expr->name;
         // Verificar que no sea llamada a main
         if ($name === 'main') {
@@ -706,7 +854,8 @@ class Interpreter {
         try {
             $this->execBlock($func->body, $funcEnv);
         } catch (ReturnSignal $r) {
-            if (count($r->values) === 1) return $r->values[0];
+            if (count($r->values) === 1)
+                return $r->values[0];
             if (count($r->values) > 1) {
                 return new GolampiValue('multi_return', $r->values);
             }
@@ -715,7 +864,8 @@ class Interpreter {
     }
 
     // Copia profunda de valor
-    private function deepCopyValue(GolampiValue $val): GolampiValue {
+    private function deepCopyValue(GolampiValue $val): GolampiValue
+    {
         if (is_array($val->value)) {
             $copy = [];
             foreach ($val->value as $item) {
@@ -731,7 +881,8 @@ class Interpreter {
     }
 
     // fmt.Println
-    private function evalPrintln(PrintlnNode $expr, Environment $env): GolampiValue {
+    private function evalPrintln(PrintlnNode $expr, Environment $env): GolampiValue
+    {
         $parts = [];
         foreach ($expr->args as $arg) {
             $val = $this->evalExpr($arg, $env);
@@ -742,7 +893,8 @@ class Interpreter {
     }
 
     // len()
-    private function evalLen(LenNode $expr, Environment $env): GolampiValue {
+    private function evalLen(LenNode $expr, Environment $env): GolampiValue
+    {
         $val = $this->evalExpr($expr->arg, $env);
         if ($val->type === 'string') {
             return new GolampiValue('int32', mb_strlen($val->value));
@@ -755,7 +907,8 @@ class Interpreter {
     }
 
     // substr()
-    private function evalSubstr(SubstrNode $expr, Environment $env): GolampiValue {
+    private function evalSubstr(SubstrNode $expr, Environment $env): GolampiValue
+    {
         $str = $this->evalExpr($expr->str, $env);
         $start = $this->evalExpr($expr->start, $env)->toInt();
         $length = $this->evalExpr($expr->length, $env)->toInt();
@@ -771,15 +924,18 @@ class Interpreter {
     }
 
     // typeOf()
-    private function evalTypeOf(TypeOfNode $expr, Environment $env): GolampiValue {
+    private function evalTypeOf(TypeOfNode $expr, Environment $env): GolampiValue
+    {
         $val = $this->evalExpr($expr->arg, $env);
         $typeName = $val->type;
-        if ($typeName === 'arreglo') $typeName = 'array';
+        if ($typeName === 'arreglo')
+            $typeName = 'array';
         return new GolampiValue('string', $typeName);
     }
 
     // Literal de arreglo
-    private function evalArrayLit(ArrayLitNode $expr, Environment $env): GolampiValue {
+    private function evalArrayLit(ArrayLitNode $expr, Environment $env): GolampiValue
+    {
         $values = [];
         foreach ($expr->values as $v) {
             if ($v instanceof ArrayLitNode && empty($v->dims)) {
@@ -801,7 +957,8 @@ class Interpreter {
     }
 
     // Referencia (&var)
-    private function evalReference(ReferenceNode $expr, Environment $env): GolampiValue {
+    private function evalReference(ReferenceNode $expr, Environment $env): GolampiValue
+    {
         $ref = $env->getRef($expr->name);
         if ($ref === null) {
             $this->semanticError("Variable '{$expr->name}' no declarada", $expr->line, $expr->col);
@@ -811,7 +968,8 @@ class Interpreter {
     }
 
     // Desreferencia (*var)
-    private function evalDereference(DereferenceNode $expr, Environment $env): GolampiValue {
+    private function evalDereference(DereferenceNode $expr, Environment $env): GolampiValue
+    {
         $val = $this->evalExpr($expr->operand, $env);
         if ($val->type === 'reference' && is_array($val->value)) {
             $refData = $val->value;
@@ -822,24 +980,36 @@ class Interpreter {
     }
 
     // Comparar valores
-    private function valuesEqual(GolampiValue $a, GolampiValue $b): bool {
-        if ($a->type === 'string' && $b->type === 'string') return $a->value === $b->value;
-        if ($a->type === 'bool' && $b->type === 'bool') return $a->value === $b->value;
+    private function valuesEqual(GolampiValue $a, GolampiValue $b): bool
+    {
+        if ($a->type === 'string' && $b->type === 'string')
+            return $a->value === $b->value;
+        if ($a->type === 'bool' && $b->type === 'bool')
+            return $a->value === $b->value;
         return $a->toFloat() == $b->toFloat();
     }
 
     // Convertir a tipo
-    private function castToType(GolampiValue $val, string $type, int $line, int $col): GolampiValue {
+    private function castToType(GolampiValue $val, string $type, int $line, int $col): GolampiValue
+    {
         switch ($type) {
-            case 'int32': case 'int': return new GolampiValue('int32', $val->toInt());
-            case 'float32': return new GolampiValue('float32', $val->toFloat());
-            case 'bool': return new GolampiValue('bool', $val->toBool());
+            case 'int32':
+            case 'int':
+                return new GolampiValue('int32', $val->toInt());
+            case 'float32':
+                return new GolampiValue('float32', $val->toFloat());
+            case 'bool':
+                return new GolampiValue('bool', $val->toBool());
             case 'rune':
-                if ($val->type === 'rune') return $val;
-                if ($val->type === 'string') return new GolampiValue('rune', mb_substr($val->value, 0, 1));
+                if ($val->type === 'rune')
+                    return $val;
+                if ($val->type === 'string')
+                    return new GolampiValue('rune', mb_substr($val->value, 0, 1));
                 return new GolampiValue('rune', mb_chr($val->toInt()));
-            case 'string': return new GolampiValue('string', $val->toPrintString());
-            default: return $val;
+            case 'string':
+                return new GolampiValue('string', $val->toPrintString());
+            default:
+                return $val;
         }
     }
 }

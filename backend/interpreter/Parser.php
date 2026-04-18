@@ -204,6 +204,7 @@ class Parser {
             case 'IF': return $this->parseIf();
             case 'SWITCH': return $this->parseSwitch();
             case 'FOR': return $this->parseFor();
+            case 'REPEAT': return $this->parseRepeat();
             case 'RETURN': return $this->parseReturn();
             case 'BREAK':
                 $node = new BreakNode($this->current()->line, $this->current()->col);
@@ -475,6 +476,15 @@ class Parser {
         }
         $this->pos = $saved;
         return false;
+    }
+
+    // Parsear repeat
+    private function parseRepeat(): RepeatNode {
+        $node = new RepeatNode($this->current()->line, $this->current()->col);
+        $this->expect('REPEAT');
+        $node->times = $this->parseExpression();
+        $node->block = $this->parseBlock();
+        return $node;
     }
 
     // Parsear init del for

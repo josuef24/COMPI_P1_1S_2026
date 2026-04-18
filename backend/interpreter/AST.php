@@ -232,3 +232,9 @@ class IncDecNode extends ASTNode {
 class ExprStmtNode extends ASTNode {
     public ASTNode $expr;
 }
+
+// Bucle repeat
+class RepeatNode extends ASTNode {
+    public ASTNode $times;
+    public BlockNode $block;
+}
